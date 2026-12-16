@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes
+        run: |
+          chmod +x bin/ara863
+          ./bin/ara863 --version
+          node --test tests/*.test.ts
+      - name: Demonstração determinística
+        run: ./bin/ara863 demo
+      - name: Gráfico determinístico
+        run: |
+          ./bin/ara863 grafico /tmp/ara863-grafico.svg
+          diff assets/grafico.svg /tmp/ara863-grafico.svg
+      - name: Logo e WAV do exemplo
+        run: ./bin/ara863 logo exemplo/marca.json /tmp/ara863-assinatura.wav
